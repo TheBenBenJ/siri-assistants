@@ -183,10 +183,6 @@ if [[ $mode == chat && "$words" == (merci|merci beaucoup|non merci|stop|c est to
   exit 0
 fi
 
-if [[ $PROVIDER == claude && ! -r "$KEY_FILE" ]]; then
-  print -u2 "ask-gemini : clé API absente ou illisible ($KEY_FILE). Pour l'enregistrer : ask-gemini --set-key"
-  exit 1
-fi
 zmodload zsh/datetime
 journal() {  # journal <model> <seconds> <input tokens> <output tokens> <mode>
   /bin/mkdir -p "${JOURNAL:h}"
@@ -222,6 +218,7 @@ agent_fail() {
   /bin/mkdir -p "${AGENT_ERRORS:h}"
   print -r -- "$(/bin/date '+%F %T')  ${SSH_CONNECTION:+ssh }$1" >> "$AGENT_ERRORS"
 }
+quota_seen=false
 agy_exec=""
 if [[ -x $AGY_BIN ]]; then
   agy_exec="$AGY_BIN"
@@ -268,6 +265,9 @@ if [[ $PROVIDER != claude && -n $agy_exec ]]; then
     exit 0
   fi
   "${TOOLS[@]}" --cancel
+  if print -r -- "${agent_json:-}" "$(<"$AGENT_ERRORS.last")" | /usr/bin/grep -Eqi 'quota (reached|exceeded)|usage[ _]limit|resource_exhausted|rate limit'; then
+    quota_seen=true
+  fi
   agent_fail "agy failed: $(/usr/bin/jq -r '.error // .status // empty' <<<"${agent_json:-null}" 2>/dev/null | head -c 300) $(head -c 300 "$AGENT_ERRORS.last" 2>/dev/null)"
 elif [[ $PROVIDER != claude ]]; then
   agent_fail "agy not found ($AGY_BIN)"
@@ -318,9 +318,32 @@ if [[ -r "$KEY_FILE" && -x $CLAUDE_BIN ]]; then
     exit 0
   fi
   "${TOOLS[@]}" --cancel  # a proposal made before the failure must not wait for a "oui" meant for something else
+  if print -r -- "${agent_json:-}" "$(<"$AGENT_ERRORS.last")" | /usr/bin/grep -Eqi 'quota (reached|exceeded)|usage[ _]limit|resource_exhausted|rate limit|hit your .*limit'; then
+    quota_seen=true
+  fi
   agent_fail "claude failed: $(/usr/bin/jq -r '.result // empty' <<<"${agent_json:-null}" 2>/dev/null | head -c 300) $(head -c 300 "$AGENT_ERRORS.last" 2>/dev/null)"
 else
   agent_fail "$CLAUDE_BIN not found"
+fi
+
+# Final subscription fallback for the read-only server profile. Only the question is sent.
+codex_bin="${ASK_CODEX:-$HOME_DIR/.local/bin/codex}"
+if [[ $quota_seen == true && $READ_ONLY == true && -x $codex_bin ]]; then
+  codex_dir="$(/usr/bin/mktemp -d)"
+  start=$EPOCHREALTIME
+  if (
+    cd "$codex_dir"
+    print -r -- "Tu réponds à une question pour Siri. Réponds brièvement en texte brut. Tu ne peux ni consulter les données personnelles ni effectuer des actions. Signale cette limite si elle empêche de répondre." "" "$question" |
+      "$codex_bin" exec --ephemeral --sandbox read-only --skip-git-repo-check --disable shell_tool \
+        -c 'web_search="disabled"' --output-last-message "$codex_dir/answer" - >/dev/null 2>&1
+  ) && [[ -s "$codex_dir/answer" ]]; then
+    answer="$(<"$codex_dir/answer")"
+    /bin/rm -r -- "$codex_dir"
+    print -r -- "$answer"
+    journal codex "$(( EPOCHREALTIME - start ))" 0 0 "$mode+codex"
+    exit 0
+  fi
+  /bin/rm -r -- "$codex_dir"
 fi
 
 # --- 3. Fallback: the Messages API directly, without tools ---------------------------------------
