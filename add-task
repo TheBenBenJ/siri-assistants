@@ -6,7 +6,7 @@
 #
 # Used by ask-gemini (as a shell command) and ask-local (tool add_task). Named ajouter-tache until 4 November 2026.
 #
-# The task goes through the dashboard's local server (POST /taches), which copies it to Google Tasks: the dashboard
+# The task goes through the dashboard's local server (POST /tasks), which copies it to Google Tasks: the dashboard
 # owns the Tasks token and the two-way sync, and the assistants never hold it. The task stays until it is ticked,
 # on the dashboard or in Google Tasks. Every addition is logged to ~/.cache/ask/actions.log.
 import datetime
@@ -23,7 +23,7 @@ from spoken_dates import say_date, spoken_date  # noqa: E402
 
 HOME = pwd.getpwuid(os.getuid()).pw_dir
 ACTIONS_LOG = os.path.join(HOME, ".cache/ask/actions.log")
-ENDPOINT = "http://127.0.0.1:8765/taches"  # the dashboard; adapt to your own service
+ENDPOINT = "http://127.0.0.1:8765/tasks"  # the dashboard; adapt to your own service
 
 
 def main():
