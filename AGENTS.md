@@ -44,7 +44,7 @@ Guidance for autonomous agents and contributors working in `siri-assistants`.
 Run the offline CI checks from the repository root:
 
 ```bash
-ruff check . && ruff format --check .
+ruff check . && ruff format --check . && mypy .
 python3 -m py_compile tools.py tools_lib/*.py google-bridge.py spoken_dates.py build-shortcuts.py add-task google recap tests/test_*.py
 zsh -n ask-gemini ask-local ask-ssh
 python3 -I tests/test_google_bridge.py
