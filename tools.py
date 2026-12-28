@@ -86,7 +86,7 @@ from tools_lib.pending import (  # noqa: E402, F401
 )
 
 
-def main():
+def main() -> None:
     arg = sys.argv[1] if len(sys.argv) > 1 else ""
     try:
         if arg == "--schema":

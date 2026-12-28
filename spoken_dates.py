@@ -28,16 +28,16 @@ CLOCK_TIME = re.compile(r"(?<![\d/-])(\d{1,2})\s*(?:heures?|h|:)\s*(\d{2})?(?!\d
 NOON_OR_MIDNIGHT = re.compile(r"(?<![\w-])(midi|minuit)(?!\w)")
 
 
-def plain(text):
+def plain(text: str) -> str:
     without_accents = "".join(c for c in unicodedata.normalize("NFD", text) if not unicodedata.combining(c))
     return without_accents.lower()
 
 
-def words_of(text):
+def words_of(text: str) -> str:
     return " ".join(w for w in re.sub(r"[^\w/]+", " ", plain(text)).split() if w not in FILLER_WORDS)
 
 
-def spoken_date(text, today):
+def spoken_date(text: str, today: datetime.date) -> datetime.date:
     """Parse a spoken due date (vendredi, demain, 3 novembre, 3/11, 2026-11-06); raise ValueError if unknown."""
     text = text.strip()
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
@@ -58,7 +58,7 @@ def spoken_date(text, today):
     raise ValueError(text)
 
 
-def spoken_moment(text, today):
+def spoken_moment(text: str, today: datetime.date) -> tuple[datetime.date, datetime.time | None]:
     """Parse a spoken moment ("vendredi 14h", "demain à 9 h 30", "3 novembre", "18h") into (date, time | None)."""
     text = plain(text).replace("t", " ", 1) if re.match(r"\d{4}-\d{2}-\d{2}t", plain(text)) else plain(text)
     hour = None
@@ -74,11 +74,11 @@ def spoken_moment(text, today):
     return (spoken_date(rest, today) if rest else today), hour
 
 
-def say_date(date):
+def say_date(date: datetime.date) -> str:
     """The date as it is read aloud: "vendredi 6 novembre", "dimanche 1er novembre"."""
     return f"{WEEKDAYS[date.weekday()]} {date.day}{'er' if date.day == 1 else ''} {MONTHS[date.month - 1]}"
 
 
-def say_time(time):
+def say_time(time: datetime.time) -> str:
     """The time as it is read aloud: "9 h", "14 h 30"."""
     return f"{time.hour} h {time.minute:02d}" if time.minute else f"{time.hour} h"

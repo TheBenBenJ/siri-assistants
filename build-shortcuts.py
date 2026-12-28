@@ -20,6 +20,7 @@ import sys
 import tempfile
 import uuid
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 if len(sys.argv) not in (2, 3):
@@ -31,23 +32,23 @@ SHORTCUTS = {"Appelle Gemini": "ask-gemini", "Appelle Gemma": "ask-local"}
 OBJECT = "￼"  # U+FFFC, marks where a variable sits in a text
 
 
-def new_uuid():
+def new_uuid() -> str:
     return str(uuid.uuid4()).upper()
 
 
-def action(identifier, **params):
+def action(identifier: str, **params: Any) -> dict[str, Any]:
     return {"WFWorkflowActionIdentifier": identifier, "WFWorkflowActionParameters": params}
 
 
-def output_of(action_uuid, name):
+def output_of(action_uuid: str, name: str) -> dict[str, Any]:
     return {"OutputName": name, "OutputUUID": action_uuid, "Type": "ActionOutput"}
 
 
-def attachment(value):
+def attachment(value: dict[str, Any]) -> dict[str, Any]:
     return {"Value": value, "WFSerializationType": "WFTextTokenAttachment"}
 
 
-def text_with(prefix, value):
+def text_with(prefix: str, value: dict[str, Any]) -> dict[str, Any]:
     """Text made of a fixed prefix followed by a variable."""
     return {
         "Value": {"attachmentsByRange": {f"{{{len(prefix)}, 1}}": value}, "string": prefix + OBJECT},
@@ -55,7 +56,7 @@ def text_with(prefix, value):
     }
 
 
-def remote(script):
+def remote(script: str | dict[str, Any]) -> tuple[str, dict[str, Any]]:
     """Runs `script` on the machine over SSH, with the SSH key of the device that runs the shortcut."""
     action_uuid = new_uuid()
     return action_uuid, action(
@@ -68,7 +69,7 @@ def remote(script):
     )
 
 
-def workflow(command):
+def workflow(command: str) -> dict[str, Any]:
     """The shortcut: reset, ask, then up to 50 rounds of answer-as-prompt, until the script says __fin__."""
     first_ask, next_ask, loop, stop = (new_uuid() for _ in range(4))
     _, reset = remote(f"{command} --reset")
@@ -124,7 +125,7 @@ def workflow(command):
     }
 
 
-def main():
+def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         for name, script in SHORTCUTS.items():
             unsigned = Path(tmp) / f"{script}.shortcut"

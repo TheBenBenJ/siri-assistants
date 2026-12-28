@@ -5,12 +5,13 @@ import json
 import os
 import pwd
 import time
+from typing import Any
 
 HOME = pwd.getpwuid(os.getuid()).pw_dir
 PROFILE_FILES = [os.path.join(HOME, ".config/siri-assistants", name) for name in ("profile.json", "profil.json")]
 
 
-def load_profile(profile_files=None):
+def load_profile(profile_files: list[str] | None = None) -> dict[str, Any]:
     """The server profile: profile.json, or the former profil.json without a readable profile.json; {} on the Mac."""
     files = profile_files if profile_files is not None else PROFILE_FILES
     path = next((p for p in files if os.access(p, os.R_OK)), files[-1])
@@ -21,7 +22,7 @@ def load_profile(profile_files=None):
         return {}
 
 
-def setting(key, former_key, profile=None):
+def setting(key: str, former_key: str, profile: dict[str, Any] | None = None) -> Any:
     """A profile value under its English key, else under the French key of a former profile (like jq's //)."""
     src = PROFILE if profile is None else profile
     value = src.get(key)
@@ -66,7 +67,7 @@ TEXTUTIL_EXT = {
 }  # what textutil converts
 
 # Base tool definitions seen by the model. French, like its prompt: they shape its French replies.
-BASE_SCHEMA = [
+BASE_SCHEMA: list[dict[str, Any]] = [
     {
         "name": "list_dir",
         "description": "Liste le contenu d'un dossier (dossiers suivis de /).",
@@ -252,7 +253,9 @@ BASE_SCHEMA = [
 ]
 
 
-def build_schema(at_home=None, read_only=None, folders=None):
+def build_schema(
+    at_home: bool | None = None, read_only: bool | None = None, folders: str | None = None
+) -> list[dict[str, Any]]:
     """Build the OpenAI tool schema adapted to the current host scope and read-only policy."""
     home_mode = AT_HOME if at_home is None else at_home
     ro = READ_ONLY if read_only is None else read_only
@@ -281,7 +284,7 @@ class Refusal(Exception):
     """A refusal explained to the model, printed as "REFUS : <reason>"."""
 
 
-def log_action(text):
+def log_action(text: str) -> None:
     os.makedirs(os.path.dirname(ACTIONS_LOG), exist_ok=True)
     with open(ACTIONS_LOG, "a") as f:
         f.write(time.strftime("%F %T  ") + text + "\n")
