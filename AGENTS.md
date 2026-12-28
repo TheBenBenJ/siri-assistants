@@ -37,7 +37,7 @@ Guidance for autonomous agents and contributors working in `siri-assistants`.
    - Technical identifiers, filenames, comments, docstrings, tests, docs, and commit messages in **English**.
    - Spoken prompts, tool descriptions/parameters, bridge action verbs/args, and user-facing answers stay in **French** (shared API contract).
 5. **Mandatory offline tests**: Every new behavior or bug fix must add/update offline `python3 -I` tests in `tests/test_*.py`.
-6. **Never push directly to `main`** without explicit user validation (a green push to `main` auto-promotes `production` and deploys to `pc-benjamin`).
+6. **Use a pull request for every development** (Benjamin, 15/12/2026): run the checks, push a dedicated branch and open a PR. Record the ticket and checks, merge after applicable CI passes without waiting for human approval, then verify deployment (a green push to `main` auto-promotes `production` and deploys to `pc-benjamin`). If CI explicitly skips all changed paths, record the skipped CI and run local checks. Never push directly to `main` or `production`.
 
 ## Required Verification Before Commit
 
