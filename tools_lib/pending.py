@@ -7,12 +7,13 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
+from typing import Any
 
 from tools_lib import config as cfg
 from tools_lib.paths import names, resolve, show
 
 
-def bridge(path, body=None, timeout=90):
+def bridge(path: str, body: dict[str, Any] | None = None, timeout: float = 90) -> str:
     """Call to the Google bridge; Google proposals live there, out of the model's reach."""
     request = urllib.request.Request(
         cfg.BRIDGE + path, json.dumps(body or {}).encode(), {"X-Assistant": "1", "Content-Type": "application/json"}
@@ -24,7 +25,7 @@ def bridge(path, body=None, timeout=90):
         raise cfg.Refusal(e.read().decode(errors="replace")) from e
 
 
-def bridge_quiet(path):
+def bridge_quiet(path: str) -> str:
     """For --pending, --confirm and --cancel: with no bridge running, nothing waits there."""
     try:
         return bridge(path, timeout=30)
@@ -32,7 +33,7 @@ def bridge_quiet(path):
         return ""
 
 
-def load_pending():
+def load_pending() -> dict[str, Any] | None:
     """The file actions waiting for the "oui", or None; they are dropped after PENDING_TTL."""
     try:
         with open(cfg.PENDING_FILE) as f:
@@ -45,7 +46,7 @@ def load_pending():
     return pending
 
 
-def set_pending(action, args, desc):
+def set_pending(action: str, args: dict[str, Any], desc: str) -> str:
     """Adds the action to those waiting for the "oui". One turn may queue several (tidying a folder), and a single
     "oui" runs them all: keeping only the last one once left a real tidy-up half done. Anything else cancels them."""
     pending = load_pending() or {"actions": []}
@@ -57,20 +58,20 @@ def set_pending(action, args, desc):
     return f"EN ATTENTE DE CONFIRMATION : {desc} Rien n'est fait tant que l'utilisateur n'a pas dit oui."
 
 
-def pending_desc(pending):
+def pending_desc(pending: dict[str, Any]) -> str:
     descs = [a["desc"] for a in pending["actions"]]
     if len(descs) == 1:
         return descs[0]
     return f"Je fais {len(descs)} changements. " + " ".join(descs)
 
 
-def all_pending_desc():
+def all_pending_desc() -> str:
     """What waits for the "oui": file actions here, Google actions in the bridge."""
     pending = load_pending()
     return " ".join(x for x in (pending_desc(pending) if pending else "", bridge_quiet("/attente")) if x)
 
 
-def run_confirmed(action, args):
+def run_confirmed(action: str, args: dict[str, Any]) -> str:
     # Paths are checked again: the disk may have changed since the question.
     if action == "delete":
         reals = [resolve(p) for p in args["paths"]]
@@ -97,7 +98,7 @@ def run_confirmed(action, args):
     return "Action inconnue, rien n'est fait."
 
 
-def confirm():
+def confirm() -> str:
     pending = load_pending()
     if not pending:
         return "Il n'y a plus rien à confirmer."

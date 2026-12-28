@@ -6,13 +6,13 @@ import unicodedata
 from tools_lib import config as cfg
 
 
-def loose(name):
+def loose(name: str) -> str:
     """Comparison form of a name: no case, no non-breaking space, no curly apostrophe."""
     name = unicodedata.normalize("NFC", name).replace("\u00a0", " ").replace("\u202f", " ")
     return name.replace("\u2019", "'").strip().lower()
 
 
-def tolerant(path):
+def tolerant(path: str) -> str:
     """Finds a path dictated approximately: without the exact case or the extension, or with
     "Téléchargements" for Downloads. An item is only taken if it is the only one to match."""
     if os.path.lexists(path):
@@ -40,7 +40,7 @@ def tolerant(path):
     return current
 
 
-def show(path):
+def show(path: str) -> str:
     """A path as the model sees it: ~/... on the Mac, relative to the root elsewhere."""
     if not cfg.AT_HOME:
         return (
@@ -55,7 +55,7 @@ def show(path):
     )
 
 
-def resolve(path, must_exist=True):
+def resolve(path: str, must_exist: bool = True) -> str:
     """Real absolute path, refused if it leaves the scope (outside the root, hidden, or in Library on the Mac)."""
     path = (path or "").strip()
     if path in ("", "~", ".", "/"):
@@ -79,14 +79,14 @@ def resolve(path, must_exist=True):
     return real
 
 
-def protected_root(real):
+def protected_root(real: str) -> bool:
     """The root, and what is mounted in it (Library/CloudStorage on the Mac), is never moved or deleted."""
     if cfg.AT_HOME:
         return real == cfg.HOME or os.path.dirname(real) == os.path.join(cfg.HOME, "Library/CloudStorage")
     return real == cfg.ROOT or os.path.dirname(real) == cfg.ROOT
 
 
-def into_dir(source, destination):
+def into_dir(source: str, destination: str) -> str:
     """Final destination: inside the target folder if it exists, or if it is written with a final /
     ("Export/": the folder will be created), otherwise a new name."""
     dest = resolve(destination, must_exist=False)
@@ -98,7 +98,7 @@ def into_dir(source, destination):
     return dest
 
 
-def names(paths):
+def names(paths: list[str]) -> str:
     """Up to five names, for a description said aloud."""
     shown = [os.path.basename(p) or show(p) for p in paths[:5]]
     more = f" et {len(paths) - 5} autres" if len(paths) > 5 else ""

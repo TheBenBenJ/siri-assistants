@@ -63,8 +63,8 @@ jobs:
           while IFS= read -r f; do python -m py_compile "$f" || status=1; done < "$RUNNER_TEMP/python.list"
           exit $status
 
-      - name: Python lint & format (ruff)
-        run: pip install --quiet ruff && ruff check . && ruff format --check .
+      - name: Python lint, format & types (ruff, mypy)
+        run: pip install --quiet ruff mypy && ruff check . && ruff format --check . && mypy .
 
       - name: bash (bash -n, shellcheck -S error)
         run: |
