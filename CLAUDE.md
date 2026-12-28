@@ -18,7 +18,7 @@ Voice assistants ("Appelle Gemini" / "Appelle Gemma") over SSH on macOS and `pc-
    - Update `README.md`, `CLAUDE.md`, and `AGENTS.md` in the same change whenever scripts, providers, interfaces, or tests change.
 5. **Required checks before every commit**:
    ```sh
-   ruff check . && ruff format --check .
+   ruff check . && ruff format --check . && mypy .
    python3 -m py_compile tools.py tools_lib/*.py google-bridge.py spoken_dates.py build-shortcuts.py add-task google recap tests/test_*.py
    zsh -n ask-gemini ask-local ask-ssh
    python3 -I tests/test_google_bridge.py

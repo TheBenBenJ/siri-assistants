@@ -57,8 +57,8 @@ Siri cannot hold a conversation with a model of your choice, and a shortcut that
 | `recap` | Reads the daily recap file; `--dire` prints only the text to say. |
 | `spoken_dates.py` | French spoken dates and times ("vendredi 14h", "demain") to real dates, and back to speech. |
 | `build-shortcuts.py` | Builds and signs the iOS/macOS shortcuts. |
-| `tests/` | Offline `python3 -I` tests: `test_google_bridge.py`, `test_tools.py`, `test_spoken_dates.py`, and macOS-only `test_recap.py` (all Linux-compatible suites + `ruff check` & `ruff format --check` run in CI). |
-| `pyproject.toml` | Ruff linter & formatter configuration (`py314`, 120-char line length). |
+| `tests/` | Offline `python3 -I` tests: `test_google_bridge.py`, `test_tools.py`, `test_spoken_dates.py`, and macOS-only `test_recap.py` (all Linux-compatible suites + `ruff check`, `ruff format --check` & `mypy` run in CI). |
+| `pyproject.toml` | Ruff and strict mypy configuration (`py314`, 120-char line length). |
 | `PRIVACY.md` | Privacy notice of the Google OAuth app. |
 
 The dashboard is a separate personal project. This repository only relies on three of its interfaces, described under [Interfaces](#interfaces); point them at your own service.
